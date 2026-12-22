@@ -1,0 +1,10 @@
+{% load i18n %}
+{# The tapes and the empty slots. Context: tape_rack, empty_slots #}
+<div class="tape-shelf__row">
+    {% for pack in tape_rack.tapes %}
+    <button class="tape" type="button" data-tape-load="{{ pack.slug }}"{% if pack.color %} style="--tape-color: {{ pack.color }}"{% endif %} aria-label="{% blocktrans with name=pack.name %}Load the {{ name }} tape{% endblocktrans %}">{% include "base/includes/tape.html" %}</button>
+    <div class="tape-slot" data-tape-in-deck="{{ pack.slug }}" hidden>[ {% trans "In deck" %} ]</div>
+    {% endfor %}
+    {% for slot in empty_slots %}<div class="tape-slot">[ {% trans "Empty slot" %} ]</div>{% endfor %}
+</div>
+<div class="tape-shelf__lip" aria-hidden="true"></div>

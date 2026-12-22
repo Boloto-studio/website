@@ -4,7 +4,7 @@ from django.contrib import admin, messages
 from django.db.models import Count
 from django.http import HttpResponse
 
-from .models import GameKey, KeyRedemption, LauncherClient, Modpack
+from .models import GameKey, KeyRedemption, LauncherClient, Modpack, ModpackTrailer
 
 
 class BuildInline(admin.TabularInline):
@@ -25,6 +25,11 @@ class GameKeyInline(admin.TabularInline):
     show_change_link = True
 
 
+class TrailerInline(admin.TabularInline):
+    model = ModpackTrailer
+    extra = 0
+
+
 def generate_keys_action(count):
     def action(modeladmin, request, queryset):
         for pack in queryset:
@@ -42,18 +47,24 @@ def generate_keys_action(count):
 
 @admin.register(Modpack)
 class ModpackAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "slug", "git_branch", "is_published", "order", "updated_at"]
+    list_display = ["__str__", "slug", "git_branch", "is_published", "on_tape_rack", "order", "updated_at"]
     list_editable = ["is_published", "order"]
     list_filter = ["is_published", "parent"]
     search_fields = ["name", "slug", "git_url"]
     prepopulated_fields = {"slug": ["name"]}
     autocomplete_fields = ["parent"]
-    inlines = [BuildInline, GameKeyInline]
+    inlines = [TrailerInline, BuildInline, GameKeyInline]
     actions = [generate_keys_action(1), generate_keys_action(10)]
     fieldsets = [
         (None, {"fields": ["parent", "name", "slug", "description", "version", "is_published", "order"]}),
         ("Source", {"fields": ["git_url", "git_branch"]}),
         ("Game", {"fields": ["minecraft_version", "mod_loader", "loader_version"]}),
+        ("Website tape rack", {
+            "description": "Used on top-level packs only. The tape also uses the name, tape label, color, "
+                           "logo and background from the launcher presentation below. Art saved as "
+                           "base/static/base/tapes/&lt;slug&gt;.jpg and &lt;slug&gt;_screen.jpg wins over the uploads.",
+            "fields": ["on_tape_rack", "tagline", "explore_url", "play_url", "tape_lines"],
+        }),
         ("Launcher presentation", {
             "description": "Used on top-level packs only.",
             "fields": ["code", "status_label", "color", "features", "icon", "logo", "background"],

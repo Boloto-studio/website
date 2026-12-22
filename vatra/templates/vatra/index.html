@@ -1,0 +1,121 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vatra // a Minecraft modpack by Boloto Studio</title>
+<meta name="description" content="A Minecraft modpack of Carpathian folklore, steel and steam. Light the fire, step into the tent and look around.">
+<meta name="theme-color" content="#0f1720">
+<link rel="canonical" href="{{ site_url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boloto Studio">
+<meta property="og:title" content="Vatra">
+<meta property="og:description" content="A Minecraft modpack of Carpathian folklore, steel and steam.">
+<meta property="og:url" content="{{ site_url }}">
+<meta property="og:image" content="{{ share_image_url }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="96x96" href="{% static 'vatra/icon-96.png' %}">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'vatra/icon-180.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'vatra/scene.css' %}">
+<script type="importmap">{"imports":{"three":"{% static 'vatra/three/three.module.min.js' %}","three/addons/":"{% static 'vatra/three/addons/' %}"}}</script>
+</head>
+<body data-get-url="{{ get_url }}">
+<canvas id="scene" aria-label="Inside a small canvas tent lit by a lantern"></canvas>
+<p id="msg" hidden>Your browser could not draw the tent.</p>
+<div id="glow"></div>
+<div id="top"><button id="sndbtn" type="button" aria-pressed="true">Sound: on</button><button id="outbtn" type="button">Step outside</button><button id="getbtn" type="button">Get Vatra</button></div>
+<div id="title"><h1>Vatra<small lang="uk">ватра</small></h1><p>A Minecraft modpack of Carpathian folklore, steel and steam.</p></div>
+<p id="found" role="status"></p>
+<p id="think" role="status"></p>
+<p id="cap" role="status"></p>
+<nav id="keys" aria-label="Things in the tent"><button type="button" id="inbtn">Go inside the tent</button></nav>
+<div id="page" role="dialog" aria-modal="true" aria-label="What you picked up" hidden>
+  <div id="sheet" class="small">
+    <div class="closerow"><button id="back" type="button">Put it back</button></div>
+    <section class="view" id="v-diary" hidden>
+      <div class="book"><div class="pg" id="dl"></div><div class="pg" id="dr"></div></div>
+      <div class="pager"><button class="pb" id="dprev" type="button">Back</button><span id="dnum"></span><button class="pb" id="dnext" type="button">Turn the page</button></div>
+    </section>
+    <section class="view" id="v-map" hidden>
+      <div class="mapwrap">
+        <canvas id="mapc" width="240" height="140"></canvas>
+        <button class="rg" type="button" style="left:12.5%;top:23%;--r:-6deg" data-n="The Polish Kingdom. Their envoy counted my maps twice and paid for them once.|Few soldiers, drilled since boyhood and armoured like church doors. Each one costs what a village earns in a year.|Earn the crown's favour and they will march for you. Not many. You will not need many.">Polish<br>Kingdom</button>
+        <button class="rg" type="button" style="left:88%;top:21%;--r:5deg" data-n="The Russian Empire. Their envoy counted nothing. He asked how many more maps I could draw.|They send men the way a river sends water. Cheap, half-trained, and always another column behind.|Earn the tsar's favour and you can hire them by the hundred.">Russian<br>Empire</button>
+        <button class="rg" type="button" style="left:50.5%;top:15%;--r:-3deg" data-n="The steppe. Good black soil, and nobody's flag on it yet.|Raise a town hall and people come: builders, farmers, miners, a baker. Give them work and they build the rest themselves.|Then hire soldiers, give them a captain, and decide whose border you are standing next to.">Ukrainian Steppe</button>
+        <button class="pin" type="button" style="left:47%;top:44%" data-n="Ternopil. The capital. Everything passes through it, rumours first."><span>Ternopil</span></button>
+        <button class="pin" type="button" style="left:76%;top:83%" data-n="Chernivtsi. The School of Magic keeps to its island, and to itself."><span>Chernivtsi</span></button>
+        <button class="pin" type="button" style="left:33%;top:66%" data-n="Tonight's camp. Tomorrow, if the pass is open, down to the lake."><span>Camp</span></button>
+      </div>
+      <div id="mapnote" role="status"><div></div></div>
+      <p class="tag">Towns in Vatra run on MineColonies. Armies are hired with Recruits.</p>
+    </section>
+    <section class="view" id="v-sword" hidden>
+      <div class="two">
+        <div class="note paper">
+          <p>Nephew,</p>
+          <p>You packed the short blade. Good. A long sword makes a man think he has time.</p>
+          <p>Since you never listened, read.</p>
+          <ol><li>Do not swing twice where once will do.</li><li>Watch the shoulders, never the steel.</li><li>Keep something in your legs. A tired man blocks with his face.</li><li>Roll late. Roll through, not away.</li><li>The big ones are slow. They only need to be right once.</li></ol>
+          <p>Come home with all your fingers.</p>
+        </div>
+        <div class="side">
+          <h3>He drew the rest in the margin</h3>
+          <div class="dnames"><span>You</span><span>Uncle</span></div>
+          <canvas id="duel" width="160" height="92" role="img" aria-label="Two ink figures sparring with sticks"></canvas>
+          <div class="dbtns"><button class="pb" type="button" data-act="strike">Strike<kbd>J</kbd></button><button class="pb" type="button" data-act="guard">Guard<kbd>K</kbd></button><button class="pb" type="button" data-act="roll">Roll<kbd>L</kbd></button></div>
+          <button class="pb" id="dstart" type="button">Pick up the stick</button>
+          <p id="pout" role="status">First to three touches. Watch how he stands before he swings.</p>
+        </div>
+      </div>
+      <p class="tag">Combat in Vatra runs on Epic Fight.</p>
+    </section>
+    <section class="view" id="v-spell" hidden>
+      <div class="book blue" id="sbook"><div class="pg" id="sl"></div><div class="pg" id="sr"></div></div>
+      <div class="pager"><button class="pb" id="sprev" type="button">Back</button><span id="snum"></span><button class="pb" id="snext" type="button">Turn the page</button></div>
+      <p class="tag" id="sout" role="status">Magic in Vatra runs on Iron's Spellbooks.</p>
+    </section>
+    <section class="view" id="v-tool" hidden>
+      <div class="book iron" id="ebook"><div class="pg" id="el"></div><div class="pg" id="er"></div></div>
+      <div class="pager"><button class="pb" id="eprev" type="button">Back</button><span id="enum"></span><button class="pb" id="enext" type="button">Turn the page</button></div>
+      <p class="tag">Engineering in Vatra runs on Create. Ships run on Valkyrien Skies.</p>
+    </section>
+    <section class="view" id="v-warm" hidden>
+      <div class="two">
+        <div class="note paper">
+          <p>Minus ten, and the wind has not started yet.</p>
+          <p>Good thing I packed the sheepskin. And the hat I said I would not need.</p>
+          <p>Up here the cold is patient. It waits for wet socks, an empty stomach, a fire let go out.</p>
+          <p>In July this same road nearly cooked me. I carried water then, not wool.</p>
+        </div>
+        <div class="side">
+          <div class="thermo"><canvas id="thermo" width="30" height="100" role="img" aria-label="A thermometer reading minus ten degrees"></canvas>
+            <div><b>&minus;10&deg;</b><ul><li>Spring</li><li>Summer</li><li>Autumn</li><li class="now">Winter</li></ul></div></div>
+        </div>
+      </div>
+      <p class="tag">Body temperature in Vatra runs on Cold Sweat. Dress for the season, or stay by a fire.</p>
+    </section>
+    <section class="view" id="v-alm" hidden>
+      <div class="book green"><div class="pg" id="al"></div><div class="pg" id="ar"></div></div>
+      <div class="pager"><button class="pb" id="aprev" type="button">Back</button><span id="anum"></span><button class="pb" id="anext" type="button">Turn the page</button></div>
+      <p class="tag">Seasons in Vatra run on Serene Seasons.</p>
+    </section>
+    <section class="view" id="v-out" hidden>
+      <div class="outw">
+        <h1 class="logo"><img src="{% static 'vatra/logo.jpg' %}" alt="Vatra" width="760" height="760"></h1>
+        <a class="go" href="{{ get_url }}" target="_blank" rel="noopener">Go out into the world</a>
+        {% if not pack.play_url %}<p class="tag">Vatra is still being made. Until it is ready, this road leads to Boloto Studio.</p>{% endif %}
+      </div>
+    </section>
+    <section class="view" id="v-dream" hidden>
+      <p class="dreamh">You dream.</p>
+      <div class="reels">{% for trailer in trailers %}<div class="reel"><a href="{{ trailer.youtube_url }}" target="_blank" rel="noopener"><b>{{ trailer.title }}</b>Watch it</a></div>{% empty %}<div class="reel"><div><b>Teaser</b>Not filmed yet</div></div><div class="reel"><div><b>Gameplay</b>Not filmed yet</div></div><div class="reel"><div><b>Story</b>Not filmed yet</div></div>{% endfor %}</div>
+    </section>
+  </div>
+</div>
+<div id="fade" class="on"></div>
+<script type="module" src="{% static 'vatra/scene.js' %}"></script>
+</body>
+</html>

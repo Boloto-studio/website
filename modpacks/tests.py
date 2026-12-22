@@ -9,14 +9,16 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import GameKey, LauncherClient, Modpack, normalize_key_code
+from .models import GameKey, LauncherClient, Modpack, ModpackTrailer, normalize_key_code, youtube_id
 
 
 def make_pack(slug, parent=None, published=False, **extra):
-    return Modpack.objects.create(
-        slug=slug, name=slug.title(), parent=parent, is_published=published,
-        git_url=f"https://github.com/boloto-studio/{slug}", **extra,
-    )
+    # A migration already creates Vatra, so take over an existing pack.
+    pack, _ = Modpack.objects.update_or_create(slug=slug, defaults={
+        "name": slug.title(), "parent": parent, "is_published": published,
+        "git_url": f"https://github.com/boloto-studio/{slug}", **extra,
+    })
+    return pack
 
 
 class ApiTestCase(TestCase):
@@ -400,3 +402,71 @@ class SignInTests(ApiTestCase):
         avatar = self.login().json()["account"]["avatar"]
         self.assertTrue(avatar.startswith("http"), avatar)
         self.assertTrue(avatar.endswith("avatars/mavka.png"), avatar)
+
+
+class TapeRackTests(TestCase):
+    PLAY = '<a class="terminal-button" href="https://boloto.studio/play">[Play Vatra]</a>'
+    EXPLORE = '<a class="terminal-button" href="https://vatra.boloto.studio">[Explore Vatra]</a>'
+    EXPLORE_GHOST = (
+        '<a class="terminal-button terminal-button--ghost" href="https://vatra.boloto.studio">[Explore Vatra]</a>'
+    )
+
+    def setUp(self):
+        self.vatra = Modpack.objects.get(slug="vatra")
+
+    def home(self):
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def test_migration_puts_vatra_on_the_rack_but_not_in_the_launcher(self):
+        self.assertTrue(self.vatra.on_tape_rack)
+        self.assertFalse(self.vatra.is_published)
+        self.assertEqual(self.vatra.explore_url, "https://vatra.boloto.studio")
+        self.assertEqual(self.client.get(reverse("modpacks:modpack_list")).json()["modpacks"], [])
+
+    def test_explore_is_the_main_button_until_the_pack_is_playable(self):
+        response = self.home()
+        self.assertContains(response, self.EXPLORE, html=True)
+        self.assertContains(response, "Not playable yet")
+        self.assertNotContains(response, "[Play Vatra]")
+
+    def test_play_becomes_the_main_button_once_the_pack_is_playable(self):
+        self.vatra.play_url = "https://boloto.studio/play"
+        self.vatra.save()
+        response = self.home()
+        self.assertContains(response, self.PLAY, html=True)
+        self.assertContains(response, self.EXPLORE_GHOST, html=True)
+        self.assertNotContains(response, "Not playable yet")
+
+    def test_only_top_level_packs_marked_for_the_rack_are_shown(self):
+        make_pack("secret")
+        make_pack("vatra-dev", parent=self.vatra, on_tape_rack=True)
+        response = self.home()
+        self.assertEqual([p.slug for p in response.context["tape_rack"]["tapes"]], ["vatra"])
+        self.assertNotContains(response, "Secret")
+
+    def test_rack_is_hidden_when_empty(self):
+        Modpack.objects.update(on_tape_rack=False)
+        self.assertNotContains(self.home(), "tape-")
+
+    def test_other_pages_get_the_drawer(self):
+        self.assertContains(self.client.get(reverse("studio")), "data-tape-drawer")
+
+    def test_trailers_show_in_the_drawer(self):
+        self.assertNotContains(self.home(), "data-tape-trailer")
+        ModpackTrailer.objects.create(
+            modpack=self.vatra, title="Teaser", youtube_url="https://youtu.be/dQw4w9WgXcQ",
+        )
+        self.assertContains(self.home(), 'data-tape-trailer="dQw4w9WgXcQ"', count=1)
+
+    def test_youtube_id(self):
+        for url in (
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3",
+            "https://youtu.be/dQw4w9WgXcQ?si=x",
+            "https://m.youtube.com/shorts/dQw4w9WgXcQ",
+            "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        ):
+            self.assertEqual(youtube_id(url), "dQw4w9WgXcQ", url)
+        for url in ("", "https://example.com/watch?v=dQw4w9WgXcQ", "https://youtube.com/@boloto", "https://youtu.be/"):
+            self.assertEqual(youtube_id(url), "", url)

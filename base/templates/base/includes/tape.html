@@ -1,0 +1,3 @@
+{# One cassette's face. Context: pack #}
+<span class="tape__label">{% if pack.tape_logo_url %}<img class="tape__logo" src="{{ pack.tape_logo_url }}" alt="">{% else %}<span class="tape__logo tape__logo--none" aria-hidden="true">{{ pack.name|slice:":1" }}</span>{% endif %}<span><span class="tape__name">{{ pack.name }}</span><span class="tape__meta">{{ pack.code|default:"Side A" }}</span></span></span>
+<span class="tape__window"><span class="tape__reel" data-tape-reel></span><span class="tape__reel" data-tape-reel></span></span>

@@ -1,0 +1,58 @@
+{% load i18n %}
+{# The tape deck. Context: tape_rack, mini #}
+<div class="tape-deck" data-tape-deck>
+    <div class="tape-deck__top">
+        <h3 class="terminal-section-title tape-deck__title">Deck_A</h3>
+        <span class="terminal-badge tape-deck__status" role="status">
+            <span data-tape-stage="shelf">{% trans "No tape" %}</span>
+            <span data-tape-stage="loading" hidden>{% trans "Loading" %}</span>
+            <span data-tape-stage="ready" hidden>{% trans "Ready" %}</span>
+        </span>
+    </div>
+    <div class="tape-deck__door">
+        <span class="tape-slot tape-slot--door" data-tape-stage="shelf">[ {% trans "No tape" %} ]</span>
+        {% for pack in tape_rack.tapes %}
+        <div class="tape tape--static tape-drop" data-tape-stage="loading ready" data-tape="{{ pack.slug }}"{% if pack.color %} style="--tape-color: {{ pack.color }}"{% endif %} hidden>{% include "base/includes/tape.html" %}</div>
+        {% endfor %}
+    </div>
+    <div class="tape-screen" data-tape-screen>
+        <div data-tape-stage="shelf">
+            <div>&gt; {% trans "deck ready" %}</div>
+            <div>&gt; {% trans "waiting for tape" %} <span class="tape-blink">_</span></div>
+        </div>
+        {% for pack in tape_rack.tapes %}
+        <div class="tape-loading" data-tape-stage="loading" data-tape="{{ pack.slug }}" hidden>
+            <div data-tape-line>&gt; {% trans "tape detected:" %} {{ pack.name|upper }}</div>
+            {% for line in pack.tape_line_list %}<div data-tape-line hidden>&gt; {{ line }}</div>{% endfor %}
+            <div class="tape-loading__progress">
+                <div class="tape-loading__label"><span>{% trans "Loading" %} {{ pack.name }}</span><span data-tape-percent>0%</span></div>
+                <div class="tape-bar"><span data-tape-bar style="width: 0"></span></div>
+            </div>
+        </div>
+        <div class="tape-ready" data-tape-stage="ready" data-tape="{{ pack.slug }}" hidden>
+            <div class="tape-actions">
+                {# Until a pack can be played, exploring it is the main thing to do. #}
+                {% if pack.play_url %}
+                <a class="terminal-button" href="{{ pack.play_url }}">[{% trans "Play" %} {{ pack.name }}]</a>
+                {% endif %}
+                {% if pack.explore_url %}
+                <a class="terminal-button{% if pack.play_url %} terminal-button--ghost{% endif %}" href="{{ pack.explore_url }}">[{% trans "Explore" %} {{ pack.name }}]</a>
+                {% endif %}
+                {% if not pack.play_url %}
+                <span class="terminal-button terminal-button--ghost terminal-button--off">[{% trans "Not playable yet" %}]</span>
+                {% endif %}
+            </div>
+            {% if not mini and pack.trailers.all %}
+            <div class="tape-trailers">
+                {% for trailer in pack.trailers.all %}
+                <button class="tape-trailer" type="button" data-tape-trailer="{{ trailer.youtube_id }}" data-tape-trailer-title="{{ trailer.title }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg><span>{{ trailer.title }}</span></button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="tape-deck__foot">
+        <button class="terminal-button terminal-button--ghost" type="button" data-tape-eject>[{% trans "Eject" %}]</button>
+    </div>
+</div>

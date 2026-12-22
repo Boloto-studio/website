@@ -1,10 +1,15 @@
 import hashlib
+import re
 import secrets
 
+from urllib.parse import parse_qs, urlparse
+
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
+from django.templatetags.static import static
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -110,6 +115,24 @@ class Modpack(models.Model):
     logo = models.ImageField(upload_to="modpacks/logos/", blank=True, null=True)
     background = models.ImageField(upload_to="modpacks/backgrounds/", blank=True, null=True)
 
+    # The website's tape rack. Only used on top-level packs.
+    on_tape_rack = models.BooleanField(
+        default=False,
+        help_text="Show this pack as a tape on the website. Separate from publishing it in the launcher.",
+    )
+    tagline = models.CharField(max_length=200, blank=True, help_text="One line shown on the TV when the tape is loaded.")
+    explore_url = models.URLField(
+        blank=True, help_text="The pack's own website, e.g. https://vatra.boloto.studio.",
+    )
+    play_url = models.URLField(
+        blank=True,
+        help_text="Where people get and play the pack. Leave empty until it is playable: "
+                  "Explore is the main button until this is set, then Play is.",
+    )
+    tape_lines = models.TextField(
+        blank=True, help_text='Text the deck prints while loading the tape, one line each, e.g. "reading weather: snow".',
+    )
+
     is_published = models.BooleanField(
         default=False,
         help_text="Published packs show up for everyone. Unpublished ones only "
@@ -134,6 +157,25 @@ class Modpack(models.Model):
         """Bundled icon in base/static/base/icons/, e.g. ``vatra_icon.png``
         (used by the frogs.net server list and profiles)."""
         return f"{slugify(self.name).replace('-', '_')}_icon.png"
+
+    def _tape_art(self, filename, upload):
+        """Art bundled in base/static/base/tapes/, else the uploaded image."""
+        path = f"base/tapes/{filename}"
+        if finders.find(path):
+            return static(path)
+        return upload.url if upload else ""
+
+    @property
+    def tape_logo_url(self):
+        return self._tape_art(f"{self.slug}.jpg", self.logo)
+
+    @property
+    def tape_screen_url(self):
+        return self._tape_art(f"{self.slug}_screen.jpg", self.background)
+
+    @property
+    def tape_line_list(self):
+        return [line.strip() for line in self.tape_lines.splitlines() if line.strip()]
 
     def _parent_error(self):
         """Packs are at most two levels deep: a top-level pack and its builds.
@@ -163,6 +205,45 @@ class Modpack(models.Model):
         if error:
             raise ValidationError({"parent": error})
         super().save(*args, **kwargs)
+
+
+def youtube_id(url):
+    """The video id in a YouTube link, or ``""`` if it isn't one."""
+    parts = urlparse(url or "")
+    host = (parts.hostname or "").removeprefix("www.").removeprefix("m.")
+    path = parts.path.strip("/").split("/")
+    video_id = ""
+    if host == "youtu.be":
+        video_id = path[0]
+    elif host == "youtube.com":
+        if path[0] == "watch":
+            video_id = parse_qs(parts.query).get("v", [""])[0]
+        elif path[0] in ("embed", "shorts", "live") and len(path) > 1:
+            video_id = path[1]
+    return video_id if re.fullmatch(r"[\w-]{11}", video_id) else ""
+
+
+class ModpackTrailer(models.Model):
+    """A video people can play on the tape rack's TV once the tape is loaded."""
+
+    modpack = models.ForeignKey(Modpack, on_delete=models.CASCADE, related_name="trailers")
+    title = models.CharField(max_length=40, help_text='Short button label, e.g. "Teaser".')
+    youtube_url = models.URLField()
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "pk"]
+
+    def __str__(self):
+        return f"{self.modpack} / {self.title}"
+
+    @property
+    def youtube_id(self):
+        return youtube_id(self.youtube_url)
+
+    def clean(self):
+        if not self.youtube_id:
+            raise ValidationError({"youtube_url": "Use a link to a YouTube video."})
 
 
 class LauncherClient(models.Model):

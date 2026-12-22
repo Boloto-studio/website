@@ -12,6 +12,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
     <link rel="stylesheet" href="{% static 'base/project-styles.css' %}">
+    {% if tape_rack.tapes %}
+    <link rel="stylesheet" href="{% static 'base/tape_rack.css' %}">
+    <script src="{% static 'base/tape_rack.js' %}" defer></script>
+    {% endif %}
     <link rel="icon" type="image/png" href="{% static 'images/favicon-96x96.png' %}" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}" />
     <link rel="shortcut icon" href="{% static 'images/favicon.ico' %}" />
@@ -173,6 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </a>
                 </div>
             </nav>
+            {% if tape_rack.tapes %}{% include "base/includes/tape_nav.html" %}{% endif %}
 
             <div class="terminal-sidebar__meta">
                 <div class="terminal-session">
@@ -224,6 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         </main>
     </div>
+    {% if tape_rack.tapes %}{% include "base/includes/tape_drawer.html" %}{% endif %}
 </body>
 <script>
 document.addEventListener("DOMContentLoaded", function () {

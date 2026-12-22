@@ -1,0 +1,8 @@
+{% load i18n %}
+<section class="tape-nav" aria-label="{% trans 'Tapes' %}">
+    <p class="tape-nav__title">{% trans "Tapes // newest" %}</p>
+    {% for pack in tape_rack.newest %}
+    <button class="tape-spine" type="button" data-tape-open="{{ pack.slug }}"{% if pack.color %} style="--tape-color: {{ pack.color }}"{% endif %} aria-label="{% blocktrans with name=pack.name %}Open the tape rack and load {{ name }}{% endblocktrans %}">{% if pack.tape_logo_url %}<img src="{{ pack.tape_logo_url }}" alt="">{% endif %}<span class="tape-spine__name">{{ pack.name }}</span><span class="tape-spine__meta">{{ pack.code|default:"Side A" }}</span></button>
+    {% endfor %}
+    <button class="tape-nav__more" type="button" data-tape-open><span>[{% trans "Full tape rack" %}]</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></button>
+</section>

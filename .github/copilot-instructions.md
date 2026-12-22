@@ -1,9 +1,11 @@
 # Copilot Instructions for Boloto Studio Website
 
-This repository is a Django 4.2 site with two active product surfaces and one scaffolded app:
+This repository is a Django 4.2 site with several active product surfaces and one scaffolded app:
 
 - `base`: the public Boloto Studio site, contact flow, blog and event content, staff pages, and YouTube sync.
 - `frogsnet`: the forum, auth, profile, friends, and server-list experience.
+- `modpacks`: the launcher's modpack catalog, game keys and API ([LAUNCHER_API.md](../LAUNCHER_API.md)), plus the website's tape rack (`modpacks/context_processors.py`, `base/templates/base/includes/tape_*.html`, `base/static/base/tape_rack.*`).
+- `vatra`: the Vatra promotional site at `vatra.boloto.studio` (locally `http://vatra.localhost:8000`). `SUBDOMAIN_URLCONFS` in settings maps the host to `vatra.urls`, so none of the main site's URL names resolve there.
 - `echoes_untamed`: scaffold only; do not assume live routes, models, or views unless the task explicitly targets it.
 
 ## Working Areas

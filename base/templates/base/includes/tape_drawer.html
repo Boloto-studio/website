@@ -1,0 +1,17 @@
+{% load i18n %}
+<div class="tape-drawer" role="dialog" aria-modal="true" aria-label="{% trans 'Tape rack' %}" data-tape-drawer hidden>
+    <div class="tape-drawer__head">
+        <div>
+            <p class="terminal-kicker">{% trans "Boloto Studio // modpacks" %}</p>
+            <h2 class="terminal-title">{% blocktrans %}Tape <span class="title-semicolon-highlight">rack</span>{% endblocktrans %}</h2>
+        </div>
+        <button class="terminal-button terminal-button--ghost" type="button" data-tape-close>[{% trans "Close" %}]</button>
+    </div>
+    <div class="tape-drawer__body">
+        {% include "base/includes/tape_crt.html" %}
+        {% include "base/includes/tape_deck.html" %}
+        <div class="tape-shelf tape-drawer__shelf">
+            {% include "base/includes/tape_shelf_row.html" with empty_slots=tape_rack.drawer_empty_slots %}
+        </div>
+    </div>
+</div>
