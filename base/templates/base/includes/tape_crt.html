@@ -1,0 +1,20 @@
+{% load i18n %}
+{# The TV. Context: tape_rack, mini #}
+<div class="tape-crt{% if mini %} tape-crt--mini{% endif %}" data-tape-crt>
+    <div class="tape-crt__idle" data-tape-stage="shelf"><span>{% trans "No signal. Pick a tape from the rack below" %}</span><span class="tape-blink">_</span></div>
+    <div class="tape-crt__idle" data-tape-stage="loading" hidden><span>{% trans "Tuning" %}</span><span class="tape-blink">_</span></div>
+    {% for pack in tape_rack.tapes %}
+    <div data-tape-stage="ready" data-tape="{{ pack.slug }}" hidden>
+        <div class="tape-crt__slot">
+            {% if pack.tape_screen_url %}<img src="{{ pack.tape_screen_url }}" alt="" loading="lazy">{% endif %}
+            {# Trailers play here; tape_rack.js adds the player. #}
+            <div data-tape-player hidden></div>
+        </div>
+        <div class="tape-crt__over">
+            {% if pack.tape_logo_url %}<img class="tape-crt__logo" src="{{ pack.tape_logo_url }}" alt="">{% endif %}
+            <div><div class="tape-crt__name">{{ pack.name }}</div>{% if pack.tagline %}<div class="tape-crt__line">{{ pack.tagline }}</div>{% endif %}</div>
+        </div>
+        <span class="terminal-badge tape-crt__now" data-tape-now hidden>{% trans "Now playing:" %} <span data-tape-now-title></span></span>
+    </div>
+    {% endfor %}
+</div>

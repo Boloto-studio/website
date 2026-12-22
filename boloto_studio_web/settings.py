@@ -35,15 +35,25 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "192.168.1.74",
     "boloto.studio",
-    "echoes.boloto.studio"
+    "echoes.boloto.studio",
+    "vatra.boloto.studio",
+    "vatra.localhost",
 ]
+
+# Hosts that serve their own site instead of boloto_studio_web.urls.
+# vatra.localhost is for local development (http://vatra.localhost:8000).
+SUBDOMAIN_URLCONFS = {
+    "vatra.boloto.studio": "vatra.urls",
+    "vatra.localhost": "vatra.urls",
+}
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost",
     "http://127.0.0.1",
     "http://192.168.1.74",
     "https://boloto.studio",
-    "https://echoes.boloto.studio"
+    "https://echoes.boloto.studio",
+    "https://vatra.boloto.studio",
 ]    
 
 # Application definition
@@ -60,11 +70,13 @@ INSTALLED_APPS = [
     'django_apscheduler',
     'frogsnet',
     'modpacks',
+    'vatra',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'boloto_studio_web.middleware.SubdomainURLConfMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -90,6 +102,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'frogsnet.context_processors.friend_requests',
+                'modpacks.context_processors.tape_rack',
             ],
             'libraries': {
                 'title_formatters': 'base.templatetags.title_formatters',

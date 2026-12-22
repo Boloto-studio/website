@@ -76,6 +76,22 @@
     </div>
 </section>
 
+{% if tape_rack.tapes %}
+<section class="terminal-panel tape-rack" id="tape-rack">
+    <div class="terminal-section-heading">
+        <h2 class="terminal-section-title">{% trans "Tape rack" %}</h2>
+        <span class="terminal-badge">{% trans "Modpacks // pick a tape to load it" %}</span>
+    </div>
+    <div class="tape-bay">
+        <div class="tape-shelf">
+            {% include "base/includes/tape_crt.html" with mini=True %}
+            {% include "base/includes/tape_shelf_row.html" with empty_slots=tape_rack.home_empty_slots %}
+        </div>
+        {% include "base/includes/tape_deck.html" with mini=True %}
+    </div>
+</section>
+{% endif %}
+
 <section class="terminal-panel">
     <div class="terminal-section-heading">
         <h2 class="terminal-section-title">{% trans "Terminal logs" %}</h2>
